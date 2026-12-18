@@ -1,47 +1,77 @@
-# sql-data-analytics-project
-A comprehensive collection of SQL scripts for data exploration, analytics, and reporting. These scripts cover various analyses such as database exploration, measures and metrics, time-based trends, cumulative analytics, segmentation, and more.
-This repository contains SQL queries designed to help data analysts and BI professionals quickly explore, segment, and analyze data within a relational database. Each script focuses on a specific analytical theme and demonstrates best practices for SQL queries.
+# SQL Data Warehouse Analytics
+
+Advanced SQL analysis on a sales data warehouse built with SQL Server and a Bronze / Silver / Gold (medallion) architecture. The queries turn the Gold-layer star schema into business insights: sales trends over time, running totals, product performance versus averages and prior years, and category contribution to total sales.
 
 ---
 
-## ☕ Stay Connected
+## Analyses
 
-Let's stay in touch! Feel free to connect with me on the following platforms:
+| File | Analysis | Techniques |
+| --- | --- | --- |
+| `01_change_overt_time.sql` | Monthly sales trend: total sales by year and month | `YEAR()`, `MONTH()`, `SUM()`, `GROUP BY`, null-date filtering |
+| `02_cumulative analysis.sql` | Running total of sales and moving average price per month, resetting each year | Subquery, `DATETRUNC()`, window functions (`SUM() OVER`, `AVG() OVER`, `PARTITION BY`, `ORDER BY`) |
+| `03_performance analysis.sql` | Yearly sales per product compared with the product's average and with the previous year | Multiple CTEs, `JOIN`, `AVG() OVER`, `LAG()`, `CASE WHEN` |
+| `04_ part to whole ana.sql` | Share of each product category in overall sales (%) | CTE, `LEFT JOIN`, `SUM() OVER ()`, percentage calculation |
 
-[![YouTube](https://img.shields.io/badge/YouTube-red?style=for-the-badge&logo=youtube&logoColor=white)](http://bit.ly/3GiCVUE)
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-0077B5?style=for-the-badge&logo=linkedin&logoColor=white)](https://linkedin.com/in/baraa-khatib-salkini)
-[![Website](https://img.shields.io/badge/Website-000000?style=for-the-badge&logo=google-chrome&logoColor=white)](https://www.datawithbaraa.com)
-[![Newsletter](https://img.shields.io/badge/Newsletter-FF5722?style=for-the-badge&logo=substack&logoColor=white)](https://bit.ly/BaraaNewsletter)
-[![PayPal](https://img.shields.io/badge/PayPal-00457C?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/baraasalkini)
-[![Join](https://img.shields.io/badge/Join-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://www.youtube.com/@datawithbaraa)
+### What each query answers
 
-All Courses and their materials are completely free, and all I ask is your support through subscribing, liking, and commenting on my channel. Your engagement means the world to me and It help the channel!
-- ✅ **SQL Full Course:** [Course Link](https://youtu.be/SSKVgrwhzus) | [Download Materials](https://www.datawithbaraa.com/sql-introduction/sql-ultimate-course/) | [GIT Repo](https://github.com/DataWithBaraa/sql-ultimate-course)
-- ✅ **Tableau Full Course:** [Course Link](https://www.youtube.com/watch?v=K3pXnbniUcM) | [Download Materials](https://www.datawithbaraa.com/tableau/tableau-thank-you/) | [Public](https://public.tableau.com/app/profile/baraa.salkini/vizzes)
+- **Change over time:** How do total sales move month by month and year by year?
+- **Cumulative analysis:** How much have we sold so far this year, and how is the average price trending?
+- **Performance analysis:** Is each product doing better or worse than its own average (`Above Avg` / `Below Avg`), and how did it change versus last year?
+- **Part-to-whole:** Which categories contribute most to total sales?
 
-- ✅ **SQL Data Warehouse Project:** [Course Link](https://youtu.be/SSKVgrwhzus) | [Download Materials](https://www.datawithbaraa.com/sql-introduction/advanced-sql-project/) | [GIT Repo](https://github.com/DataWithBaraa/sql-data-warehouse-project)
-- ✅ **SQL Exploratory Data Analysis Project:** [Course Link](https://youtu.be/SSKVgrwhzus) | [Download Materials](https://www.datawithbaraa.com/sql-introduction/advanced-sql-analytics-project/) | [GIT Repo](https://github.com/DataWithBaraa/sql-data-analytics-project)
-- ✅ **SQL Advanced Data Analysis Project:** [Course Link](https://youtu.be/SSKVgrwhzus) | [Download Materials](https://www.datawithbaraa.com/sql-introduction/advanced-sql-analytics-project/) | [GIT Repo](https://github.com/DataWithBaraa/sql-data-analytics-project)
-  
-- ✅ **Tableau Sales Project:** [Course Link](https://www.youtube.com/watch?v=dahrmqT5GD4) | [Download Materials](https://datawithbaraa.substack.com/p/access-to-course-materials) | [Public](https://public.tableau.com/app/profile/baraa.salkini/vizzes)
-- ✅ **Tableau HR Project:** [Course Link](https://www.youtube.com/watch?v=UcGF09Awm4Y) | [Download Materials](https://datawithbaraa.substack.com/p/access-to-course-materials) | [Public](https://public.tableau.com/app/profile/baraa.salkini/vizzes)
-- ✅ **ChatGPT:** [Course Link](https://www.youtube.com/watch?v=LJLNfei4i-c) | [Download Materials](https://datawithbaraa.substack.com/p/access-to-course-materials)
+## Data Model
 
----
+The queries run on the **Gold layer**, a star schema:
 
-## 🛡️ License
+| Table | Type | Used for |
+| --- | --- | --- |
+| `gold.fact_sales` | Fact | Orders, order dates, sales amount, price, product key |
+| `gold.dim_products` | Dimension | Product name, category |
+| `gold.dim_customers` | Dimension | Customer details and creation date |
 
-This project is licensed under the [MIT License](LICENSE). You are free to use, modify, and share this project with proper attribution.
+```
+bronze (raw CRM / ERP data)  ──►  silver (cleaned, standardised)  ──►  gold (analytics-ready star schema)
+```
 
-## 🌟 About Me
+## Project Structure
 
-Hi there! I'm **Baraa Khatib Salkini**, also known as **Data With Baraa**. I’m an IT professional and passionate YouTuber on a mission to share knowledge and make working with data enjoyable and engaging!
+```
+.
+├── 01_change_overt_time.sql        # Monthly sales trend
+├── 02_cumulative analysis.sql      # Running totals & moving average
+├── 03_performance analysis.sql     # Product performance vs. average and prior year
+├── 04_ part to whole ana.sql       # Category share of total sales
+├── 01_change_over_time.csv         # Exported result of the first query
+├── datasets/                       # Database backup and CSV files for bronze, silver and gold layers
+├── scripts/                        # Database setup and full analysis script suite
+├── docs/                           # Project roadmap and notes
+├── LICENSE
+└── README.md
+```
 
-Let's stay in touch! Feel free to connect with me on the following platforms:
+## Tech Stack
 
-[![YouTube](https://img.shields.io/badge/YouTube-red?style=for-the-badge&logo=youtube&logoColor=white)](http://bit.ly/3GiCVUE)
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-0077B5?style=for-the-badge&logo=linkedin&logoColor=white)](https://linkedin.com/in/baraa-khatib-salkini)
-[![Website](https://img.shields.io/badge/Website-000000?style=for-the-badge&logo=google-chrome&logoColor=white)](https://www.datawithbaraa.com)
-[![Newsletter](https://img.shields.io/badge/Newsletter-FF5722?style=for-the-badge&logo=substack&logoColor=white)](https://bit.ly/BaraaNewsletter)
-[![PayPal](https://img.shields.io/badge/PayPal-00457C?style=for-the-badge&logo=paypal&logoColor=white)](https://paypal.me/baraasalkini)
-[![Join](https://img.shields.io/badge/Join-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://www.youtube.com/@datawithbaraa)
+- **SQL Server (T-SQL)** and SQL Server Management Studio (SSMS)
+- Window functions, CTEs, joins, aggregations, date functions
+
+> `DATETRUNC()` requires **SQL Server 2022 or later**.
+
+## Getting Started
+
+1. Install SQL Server (2022+) and SSMS.
+2. Restore `datasets/DataWarehouseAnalytics.bak`, or run `scripts/00_init_database.sql` and import the CSV files.
+3. Open any `.sql` file in SSMS, select the `DataWarehouseAnalytics` database and run it.
+
+## Skills Demonstrated
+
+- Time-series aggregation and trend analysis
+- Window functions: running totals, moving averages, `LAG`, partitioned calculations
+- CTE-based, step-by-step query design
+- Year-over-year and benchmark-versus-average comparisons
+- Part-to-whole (percentage contribution) analysis
+- Working with a star schema (fact and dimension tables)
+
+## Acknowledgements
+
+The dataset, database setup scripts, project roadmap and the extended analysis script suite in `datasets/`, `scripts/` and `docs/` come from the open-source **SQL Data Analytics** project by Baraa Khatib Salkini (Data With Baraa). I worked through the analyses on my own in the four root-level `.sql` files. Licensed under the terms in `LICENSE`.
